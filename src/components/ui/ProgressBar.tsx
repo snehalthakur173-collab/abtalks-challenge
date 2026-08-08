@@ -8,7 +8,7 @@ interface ProgressBarProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(
-  ({ className, progress, colorClass = 'bg-violet-500', heightClass = 'h-2', ...props }, ref) => {
+  ({ className, progress, colorClass = 'bg-emerald-500', heightClass = 'h-2', ...props }, ref) => {
     return (
       <div
         ref={ref}

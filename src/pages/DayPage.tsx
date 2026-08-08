@@ -6,6 +6,7 @@ import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { ArrowLeft, CheckCircle2, Lightbulb, ChevronDown, ChevronUp, PartyPopper } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export function DayPage() {
   const { id } = useParams();
@@ -48,13 +49,16 @@ export function DayPage() {
     setErrors({});
     setIsSubmitting(true);
     
-    // Simulate network request
     setTimeout(() => {
       completeDay(dayNum, githubUrl, linkedinUrl);
       setIsSubmitting(false);
       setShowSuccess(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }, 1000);
+  };
+
+  const handleToggle = (reqId: string, current: boolean) => {
+    updateRequirement(task.day, reqId, !current);
   };
 
   return (
@@ -69,25 +73,34 @@ export function DayPage() {
           <ArrowLeft className="w-4 h-4" /> Back to Dashboard
         </button>
         
-        {showSuccess && (
-          <div className="bg-green-500/10 border border-green-500/20 text-green-400 p-4 rounded-xl flex items-center justify-between animate-in slide-in-from-top-4">
-            <div className="flex items-center gap-3">
-              <PartyPopper className="w-6 h-6" />
-              <div>
-                <h3 className="font-bold text-white">Day {task.day} Completed!</h3>
-                <p className="text-sm">Your work has been recorded. Current streak: {student.streak} days.</p>
+        <AnimatePresence>
+          {showSuccess && (
+            <motion.div 
+              initial={{ opacity: 0, y: -20, scale: 0.9, rotateX: 20 }}
+              animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+              exit={{ opacity: 0, scale: 0.9, rotateX: -20 }}
+              transition={{ type: "spring", bounce: 0.5 }}
+              className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 p-4 rounded-xl flex items-center justify-between"
+              style={{ perspective: 1000 }}
+            >
+              <div className="flex items-center gap-3">
+                <PartyPopper className="w-6 h-6" />
+                <div>
+                  <h3 className="font-bold text-white">Day {task.day} Completed!</h3>
+                  <p className="text-sm">Your work has been recorded. Current streak: {student.streak} days.</p>
+                </div>
               </div>
-            </div>
-            <div className="hidden sm:block">
-              <Button size="sm" variant="ghost" className="text-green-400 hover:text-green-300 hover:bg-green-500/10" onClick={() => navigate('/dashboard')}>
-                Come back tomorrow
-              </Button>
-            </div>
-          </div>
-        )}
+              <div className="hidden sm:block">
+                <Button size="sm" variant="ghost" className="text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10" onClick={() => navigate('/dashboard')}>
+                  Come back tomorrow
+                </Button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <div className="flex flex-wrap items-center gap-3 mb-2">
-          <Badge variant="violet" className="text-sm px-3 py-1">DAY {task.day} OF {challenge.totalDays}</Badge>
+          <Badge variant="emerald" className="text-sm px-3 py-1 bg-emerald-500/10 text-emerald-400 border-emerald-500/20">DAY {task.day} OF {challenge.totalDays}</Badge>
           <Badge variant={showSuccess ? "success" : "default"} className="text-sm px-3 py-1">
             {showSuccess ? 'COMPLETED' : 'IN PROGRESS'}
           </Badge>
@@ -120,7 +133,7 @@ export function DayPage() {
               <ul className="space-y-3">
                 {task.objectives.map((obj) => (
                   <li key={obj} className="flex items-start gap-3 text-slate-300">
-                    <CheckCircle2 className="w-5 h-5 text-violet-500 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
                     <span>{obj}</span>
                   </li>
                 ))}
@@ -135,33 +148,74 @@ export function DayPage() {
                 {task.requirements.filter(r => r.completed).length} of {task.requirements.length}
               </div>
             </div>
-            <Card className="p-2 border-slate-800">
+            <Card className="p-2 border-slate-800" style={{ perspective: 1200 }}>
               <div className="flex flex-col">
-                {task.requirements.map((req) => (
-                  <label 
-                    key={req.id} 
-                    className={cn(
-                      "flex items-center gap-4 p-4 rounded-xl cursor-pointer transition-colors hover:bg-slate-800/50",
-                      req.completed && "opacity-60"
-                    )}
-                  >
-                    <div className="relative flex items-center justify-center">
-                      <input 
-                        type="checkbox" 
-                        className="peer sr-only"
-                        checked={req.completed}
-                        disabled={showSuccess}
-                        onChange={(e) => updateRequirement(task.day, req.id, e.target.checked)}
-                      />
-                      <div className="w-6 h-6 rounded-md border-2 border-slate-600 bg-slate-900 peer-checked:bg-violet-600 peer-checked:border-violet-600 transition-colors flex items-center justify-center">
-                        {req.completed && <CheckCircle2 className="w-4 h-4 text-white absolute" />}
+                <AnimatePresence>
+                  {task.requirements.map((req) => (
+                    <motion.label 
+                      layout
+                      key={req.id} 
+                      initial={{ opacity: 0, rotateX: -30 }}
+                      animate={{ opacity: 1, rotateX: 0 }}
+                      whileHover={{ scale: 1.01, z: 10, backgroundColor: "rgba(30, 41, 59, 0.5)" }}
+                      whileTap={{ scale: 0.98, rotateX: 10 }}
+                      className={cn(
+                        "flex items-center gap-4 p-4 rounded-xl cursor-pointer transition-colors relative z-10",
+                        req.completed && "opacity-60 bg-slate-900/50"
+                      )}
+                    >
+                      <div className="relative flex items-center justify-center">
+                        <input 
+                          type="checkbox" 
+                          className="peer sr-only"
+                          checked={req.completed}
+                          disabled={showSuccess}
+                          onChange={() => handleToggle(req.id, req.completed)}
+                        />
+                        <motion.div 
+                          animate={{ 
+                            backgroundColor: req.completed ? "#00674F" : "#0f172a",
+                            borderColor: req.completed ? "#00674F" : "#475569",
+                            rotateY: req.completed ? 180 : 0
+                          }}
+                          transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                          className="w-6 h-6 rounded-md border-2 flex items-center justify-center shadow-inner"
+                        >
+                          {req.completed && (
+                            <motion.div
+                              initial={{ scale: 0, opacity: 0 }}
+                              animate={{ scale: 1, opacity: 1, rotateY: 180 }}
+                              transition={{ type: "spring", bounce: 0.5, delay: 0.1 }}
+                            >
+                              <CheckCircle2 className="w-4 h-4 text-white" />
+                            </motion.div>
+                          )}
+                        </motion.div>
+                        
+                        {/* Confetti effect when completed */}
+                        {req.completed && (
+                          <motion.div 
+                            className="absolute inset-0 pointer-events-none"
+                            initial={{ opacity: 1, scale: 0 }}
+                            animate={{ opacity: 0, scale: 2 }}
+                            transition={{ duration: 0.5 }}
+                          >
+                            <div className="w-full h-full border border-emerald-500 rounded-full" />
+                          </motion.div>
+                        )}
                       </div>
-                    </div>
-                    <span className={cn("text-slate-300 transition-all", req.completed && "line-through text-slate-500")}>
-                      {req.label}
-                    </span>
-                  </label>
-                ))}
+                      <motion.span 
+                        animate={{ 
+                          color: req.completed ? "#64748b" : "#cbd5e1",
+                          textDecorationLine: req.completed ? "line-through" : "none"
+                        }}
+                        className="transition-all font-medium"
+                      >
+                        {req.label}
+                      </motion.span>
+                    </motion.label>
+                  ))}
+                </AnimatePresence>
               </div>
             </Card>
           </section>
@@ -169,7 +223,7 @@ export function DayPage() {
           <section>
             <button 
               onClick={() => setTipsOpen(!tipsOpen)}
-              className="w-full flex items-center justify-between p-4 rounded-xl bg-slate-800/50 border border-slate-700/50 hover:bg-slate-800 transition-colors text-left"
+              className="w-full flex items-center justify-between p-4 rounded-xl bg-slate-800/40 backdrop-blur-md border border-white/10 hover:bg-slate-700/50 transition-colors text-left"
             >
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded bg-amber-500/10 text-amber-400 flex items-center justify-center">
@@ -180,17 +234,26 @@ export function DayPage() {
               {tipsOpen ? <ChevronUp className="w-5 h-5 text-slate-400" /> : <ChevronDown className="w-5 h-5 text-slate-400" />}
             </button>
             
-            {tipsOpen && (
-              <div className="p-6 mt-2 rounded-xl bg-slate-900 border border-slate-800 animate-in slide-in-from-top-2 text-slate-300 text-sm leading-relaxed">
-                {task.tips}
-              </div>
-            )}
+            <AnimatePresence>
+              {tipsOpen && (
+                <motion.div 
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden"
+                >
+                  <div className="p-6 mt-2 rounded-xl bg-slate-900/40 backdrop-blur-md border border-white/10 text-slate-300 text-sm leading-relaxed">
+                    {task.tips}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </section>
         </div>
 
         {/* RIGHT / SIDE PANEL */}
         <div className="flex flex-col gap-6">
-          <Card className="p-6 sticky top-24 border-violet-900/30">
+          <Card className="p-6 sticky top-24 border-emerald-900/30">
             <h2 className="text-xl font-bold text-white mb-6">Show your proof</h2>
             
             <form onSubmit={handleSubmit} className="flex flex-col gap-6">
@@ -206,8 +269,8 @@ export function DayPage() {
                   disabled={showSuccess}
                   required
                   className={cn(
-                    "w-full bg-slate-950 border rounded-lg px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-violet-500 transition-shadow",
-                    errors.github ? "border-amber-500" : "border-slate-800 focus:border-violet-500"
+                    "w-full bg-slate-950/40 backdrop-blur-sm border rounded-lg px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-shadow",
+                    errors.github ? "border-amber-500" : "border-slate-800 focus:border-emerald-500"
                   )}
                 />
                 {errors.github && <p className="text-xs text-amber-500">{errors.github}</p>}
@@ -225,8 +288,8 @@ export function DayPage() {
                   disabled={showSuccess}
                   required
                   className={cn(
-                    "w-full bg-slate-950 border rounded-lg px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-violet-500 transition-shadow",
-                    errors.linkedin ? "border-amber-500" : "border-slate-800 focus:border-violet-500"
+                    "w-full bg-slate-950/40 backdrop-blur-sm border rounded-lg px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-shadow",
+                    errors.linkedin ? "border-amber-500" : "border-slate-800 focus:border-emerald-500"
                   )}
                 />
                 {errors.linkedin && <p className="text-xs text-amber-500">{errors.linkedin}</p>}

@@ -4,7 +4,9 @@ import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { ProgressBar } from '../components/ui/ProgressBar';
+import { Standing3D } from '../components/3d/Standing3D';
 import { Trophy, Clock, CheckCircle2 } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 export function DashboardPage() {
   const { student, challenge } = useChallenge();
@@ -39,7 +41,7 @@ export function DashboardPage() {
           <div className="flex-1 md:pr-8">
             <div className="flex items-center gap-2">
               <h3 className="font-bold text-white text-lg">{student.streak} DAY STREAK</h3>
-              <Badge variant="violet" className="text-[10px] py-0">{student.momentum}</Badge>
+              <Badge variant="emerald" className="text-[10px] py-0">{student.momentum}</Badge>
             </div>
             <p className="text-sm text-slate-400">One more day keeps the streak alive.</p>
           </div>
@@ -61,12 +63,12 @@ export function DashboardPage() {
           
           {/* TODAY'S TASK CARD */}
           {todayTask && (
-            <Card className="p-6 relative overflow-hidden border-violet-500/30 shadow-lg shadow-violet-900/10">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-violet-600/10 blur-3xl rounded-full translate-x-1/3 -translate-y-1/3 pointer-events-none" />
+            <Card className="p-6 relative overflow-hidden border-emerald-500/30 shadow-lg shadow-emerald-900/10">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-600/10 blur-3xl rounded-full translate-x-1/3 -translate-y-1/3 pointer-events-none" />
               
               <div className="relative z-10">
                 <div className="flex items-center justify-between mb-4">
-                  <Badge variant="violet" className="px-3 py-1 text-sm font-bold">
+                  <Badge variant="emerald" className="px-3 py-1 text-sm font-bold">
                     DAY {todayTask.day}
                   </Badge>
                   <div className="flex items-center gap-3 text-sm text-slate-400">
@@ -89,7 +91,7 @@ export function DashboardPage() {
                   
                   {/* Next Best Action Helper */}
                   <div className="text-sm text-slate-400 flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-violet-500 animate-pulse" />
+                    <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                     {todayTask.isCompleted ? "You're done for today 🎉" : "Start today's build"}
                   </div>
                 </div>
@@ -101,7 +103,7 @@ export function DashboardPage() {
           <Card className="p-6">
             <div className="flex items-center justify-between mb-6">
               <h3 className="font-bold text-white text-lg">Challenge Progress</h3>
-              <div className="text-sm font-medium text-violet-400">
+              <div className="text-sm font-medium text-emerald-400">
                 {student.completion}% COMPLETE
               </div>
             </div>
@@ -114,7 +116,7 @@ export function DashboardPage() {
                 <div key={milestone} className="flex flex-col items-center gap-2 bg-slate-900 px-2">
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 text-xs font-bold transition-colors
                     ${student.completedDays >= milestone 
-                      ? 'bg-violet-600 border-violet-600 text-white' 
+                      ? 'bg-emerald-600 border-emerald-600 text-white' 
                       : 'bg-slate-900 border-slate-700 text-slate-500'}`}
                   >
                     {student.completedDays >= milestone ? <CheckCircle2 className="w-5 h-5" /> : milestone}
@@ -136,14 +138,25 @@ export function DashboardPage() {
                 <Trophy className="w-5 h-5 text-amber-500" />
                 Achievements
               </h3>
-              <button className="text-xs text-violet-400 hover:text-violet-300 font-medium">View all</button>
+              <button className="text-xs text-emerald-400 hover:text-emerald-300 font-medium">View all</button>
             </div>
             
             <div className="space-y-4">
-              {student.achievements.slice(0, 4).map((achievement) => {
+              {student.achievements.slice(0, 4).map((achievement, index) => {
                 const isLocked = !achievement.unlockedAt;
                 return (
-                  <div key={achievement.id} className={`flex items-center gap-4 p-3 rounded-xl border transition-colors ${isLocked ? 'border-transparent bg-slate-800/30 opacity-60' : 'border-slate-800 bg-slate-800/50'}`}>
+                  <motion.div 
+                    key={achievement.id} 
+                    initial={{ y: 0 }}
+                    animate={{ y: isLocked ? 0 : [0, -5, 0] }}
+                    transition={{ 
+                      duration: 3, 
+                      repeat: Infinity, 
+                      ease: "easeInOut",
+                      delay: index * 0.2
+                    }}
+                    className={`flex items-center gap-4 p-3 rounded-xl border transition-colors ${isLocked ? 'border-transparent bg-slate-800/30 opacity-60' : 'border-slate-800 bg-slate-800/50 hover:bg-slate-700/50'}`}
+                  >
                     <div className={`w-10 h-10 flex items-center justify-center rounded-lg text-xl ${isLocked ? 'bg-slate-800 grayscale' : 'bg-slate-700'}`}>
                       {achievement.icon}
                     </div>
@@ -151,7 +164,7 @@ export function DashboardPage() {
                       <div className="font-medium text-sm text-white truncate">{achievement.title}</div>
                       <div className="text-xs text-slate-400 truncate">{achievement.description}</div>
                     </div>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
@@ -163,10 +176,10 @@ export function DashboardPage() {
             <div className="text-3xl font-bold text-cyan-400 mb-2">
               Top {student.standing}%
             </div>
-            <p className="text-sm text-slate-400 mb-6">
+            <p className="text-sm text-slate-400">
               You're ahead of {100 - student.standing}% of active builders. Keep up the great work!
             </p>
-            <ProgressBar progress={100 - student.standing} colorClass="bg-cyan-500" heightClass="h-1.5" />
+            <Standing3D standing={student.standing} />
           </Card>
           
         </div>
